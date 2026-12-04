@@ -17,7 +17,7 @@ public sealed class GitHubUpdateSourceTests
     {
         var manifest = UpdateManifestContractTests.CreateManifest();
         var handler = new FakeGitHubHandler(
-            ReleaseList(v: "2027.1.0.0"),
+            ReleaseList(v: "2027.0.1.351"),
             UpdateManifestJson.SerializeCatalog(new UpdateManifestCatalog
             {
                 GeneratedAt = UpdateManifestContractTests.Utc("2026-10-03T00:00:00Z"),
@@ -30,7 +30,7 @@ public sealed class GitHubUpdateSourceTests
 
         await Assert.That(result.Candidate).IsNotNull();
         await Assert.That(result.Candidate!.Artifact.Name)
-            .IsEqualTo("Example-2027.1.0.0-win-x64.zip");
+            .IsEqualTo("Example-2027.0.1.351-win-x64.zip");
         await Assert.That(handler.Requests).Count().IsEqualTo(2);
         await Assert.That(handler.Requests[0].Headers.UserAgent.ToString())
             .Contains("Novolis-Registry-Updates");
@@ -114,7 +114,7 @@ public sealed class GitHubUpdateSourceTests
         {
             AppId = "Novolis.Example",
             Repository = new Uri("https://github.com/Novolis-Platform/example"),
-            CurrentVersion = "2027.1.0.0",
+            CurrentVersion = "2027.0.1.351",
             Platform = UpdatePlatform.Windows,
             RuntimeIdentifier = "win-x64",
             Architecture = "x64",

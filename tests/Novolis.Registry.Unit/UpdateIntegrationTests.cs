@@ -107,7 +107,7 @@ public sealed class UpdateIntegrationTests
 
     private static UpdateManifest Manifest(byte[] bytes)
     {
-        var version = "2027.2.0.0";
+        var version = "2027.0.1.351";
         var name = "Example.zip";
         return UpdateManifestContractTests.CreateManifest() with
         {
@@ -118,7 +118,7 @@ public sealed class UpdateIntegrationTests
                 Repository = new Uri("https://github.com/Novolis-Platform/example"),
                 Tag = $"v{version}",
                 ReleaseUri = new Uri(
-                    "https://github.com/Novolis-Platform/example/releases/tag/v2027.2.0.0"),
+                    "https://github.com/Novolis-Platform/example/releases/tag/v2027.0.1.351"),
             },
             Artifacts =
             [
@@ -127,7 +127,7 @@ public sealed class UpdateIntegrationTests
                     Length = bytes.Length,
                     Sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
                     DownloadUri = new Uri(
-                        "https://github.com/Novolis-Platform/example/releases/download/v2027.2.0.0/Example.zip"),
+                        "https://github.com/Novolis-Platform/example/releases/download/v2027.0.1.351/Example.zip"),
                 },
             ],
         };
@@ -138,7 +138,7 @@ public sealed class UpdateIntegrationTests
         {
             AppId = "Novolis.Example",
             Repository = new Uri("https://github.com/Novolis-Platform/example"),
-            CurrentVersion = "2027.1.0.0",
+            CurrentVersion = "2027.0.0.350",
             Platform = UpdatePlatform.Windows,
             RuntimeIdentifier = "win-x64",
             Architecture = "x64",

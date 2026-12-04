@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Novolis.Registry.Primitives.Updates;
 
-/// <summary>Compares Novolis CalVer versions with optional prerelease labels.</summary>
+/// <summary>Compares Novolis package versions (<c>YEAR.MAJOR.RELEASE[.BUILD]</c>) with optional prerelease labels.</summary>
 public static class UpdateVersionComparer
 {
     /// <summary>Compares two supported versions.</summary>
@@ -30,7 +30,7 @@ public static class UpdateVersionComparer
         return CompareIdentifiers(leftVersion.PreRelease, rightVersion.PreRelease);
     }
 
-    /// <summary>Returns whether a version is a supported CalVer or preview version.</summary>
+    /// <summary>Returns whether a version is a Novolis <c>YEAR.MAJOR.RELEASE[.BUILD]</c> version or preview label.</summary>
     public static bool IsValid(string? value)
     {
         try
@@ -72,14 +72,15 @@ public static class UpdateVersionComparer
                 || !part.All(char.IsAsciiDigit)
                 || (part.Length > 1 && part[0] == '0')))
         {
-            throw new FormatException($"'{value}' is not a supported CalVer.");
+            throw new FormatException($"'{value}' is not a Novolis package version.");
         }
 
         var numbers = numberParts
             .Select(part => int.Parse(part, CultureInfo.InvariantCulture))
             .ToArray();
-        if (numbers[0] < 2000 || numbers[1] is < 1 or > 12 || numbers[2] is < 0 or > 99)
-            throw new FormatException($"'{value}' is not a supported CalVer.");
+        // YEAR.MAJOR.RELEASE[.BUILD]. MAJOR is the breaking generation and may be 0.
+        if (numbers[0] < 2000)
+            throw new FormatException($"'{value}' is not a Novolis package version.");
 
         if (preRelease is not null
             && (preRelease.Length == 0

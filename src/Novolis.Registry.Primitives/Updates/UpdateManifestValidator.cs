@@ -25,13 +25,13 @@ public static partial class UpdateManifestValidator
         if (string.IsNullOrWhiteSpace(manifest.DisplayName))
             errors.Add("displayName is required");
         if (!UpdateVersionComparer.IsValid(manifest.Version))
-            errors.Add("version must be a supported CalVer");
+            errors.Add("version must be a Novolis package version");
         if (manifest.PublishedAt == default || manifest.PublishedAt.Offset != TimeSpan.Zero)
             errors.Add("publishedAt must be a UTC timestamp");
 
         ValidateProvenance(manifest, errors);
         if (manifest.MinimumVersion is not null && !UpdateVersionComparer.IsValid(manifest.MinimumVersion))
-            errors.Add("minimumVersion must be a supported CalVer");
+            errors.Add("minimumVersion must be a Novolis package version");
         if (manifest.MinimumVersion is not null
             && UpdateVersionComparer.IsValid(manifest.MinimumVersion)
             && UpdateVersionComparer.IsValid(manifest.Version)
