@@ -36,7 +36,7 @@ public sealed class UpdateManifestContractTests
     [Test]
     public async Task Validator_rejects_duplicate_assets_invalid_urls_and_downgrades()
     {
-        var manifest = CreateManifest("Novolis.Example", "2026.1.2.0") with
+        var manifest = CreateManifest("Novolis.Example", "2027.0.0.0") with
         {
             MinimumVersion = "2026.1.3.0",
             Artifacts =
@@ -59,9 +59,9 @@ public sealed class UpdateManifestContractTests
     [Test]
     public async Task Version_policy_orders_calver_and_prerelease_without_allowing_malformed_values()
     {
-        await Assert.That(UpdateVersionComparer.Compare("2026.1.2.0", "2026.1.2.0-preview.1"))
+        await Assert.That(UpdateVersionComparer.Compare("2027.0.0.0", "2027.0.0.0-preview.1"))
             .IsGreaterThan(0);
-        await Assert.That(UpdateVersionComparer.Compare("2026.1.2.0-preview.2", "2026.1.2.0-preview.10"))
+        await Assert.That(UpdateVersionComparer.Compare("2027.0.0.0-preview.2", "2027.0.0.0-preview.10"))
             .IsLessThan(0);
         await Assert.That(UpdateVersionComparer.IsValid("v2026.13.1.0")).IsFalse();
         await Assert.That(UpdateVersionComparer.IsValid("2026.1")).IsFalse();
@@ -69,7 +69,7 @@ public sealed class UpdateManifestContractTests
 
     internal static UpdateManifest CreateManifest(
         string appId = "Novolis.Example",
-        string version = "2026.1.2.0") =>
+        string version = "2027.0.0.0") =>
         new()
         {
             AppId = appId,
@@ -88,7 +88,7 @@ public sealed class UpdateManifestContractTests
             Artifacts = [CreateArtifact()],
         };
 
-    internal static UpdateArtifact CreateArtifact(string name = "Example-2026.1.2.0-win-x64.zip") =>
+    internal static UpdateArtifact CreateArtifact(string name = "Example-2027.0.0.0-win-x64.zip") =>
         new()
         {
             Name = name,
@@ -99,7 +99,7 @@ public sealed class UpdateManifestContractTests
                 RuntimeIdentifier = "win-x64",
                 Architecture = "x64",
             },
-            DownloadUri = new Uri($"https://github.com/Novolis-Platform/example/releases/download/v2026.1.2.0/{name}"),
+            DownloadUri = new Uri($"https://github.com/Novolis-Platform/example/releases/download/v2027.0.0.0/{name}"),
             Length = 42,
             Sha256 = new string('a', 64),
             ContentType = "application/zip",

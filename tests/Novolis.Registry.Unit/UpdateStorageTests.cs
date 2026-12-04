@@ -87,7 +87,7 @@ public sealed class UpdateStorageTests
             var state = new UpdatePersistedState
             {
                 State = UpdateState.DownloadReady,
-                CandidateIdentity = "Novolis.Example|stable|2026.1.2.0|Example.zip",
+                CandidateIdentity = "Novolis.Example|stable|2027.0.0.0|Example.zip",
                 Checkpoint = new UpdateSourceCheckpoint
                 {
                     ETag = "\"etag\"",

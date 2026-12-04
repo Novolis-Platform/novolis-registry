@@ -23,7 +23,7 @@ public sealed class UpdateCoordinatorTests
         var available = await coordinator.CheckAsync(force: true);
         await Assert.That(available.State).IsEqualTo(UpdateState.Available);
         await Assert.That(available.ShouldNotify).IsTrue();
-        await Assert.That(available.Candidate!.Version).IsEqualTo("2026.1.2.0");
+        await Assert.That(available.Candidate!.Version).IsEqualTo("2027.0.0.0");
 
         var acknowledged = await coordinator.AcknowledgeNotificationAsync();
         await Assert.That(acknowledged.ShouldNotify).IsFalse();
@@ -108,7 +108,7 @@ public sealed class UpdateCoordinatorTests
         using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(20));
         await Assert.That(async () => await coordinator.DownloadAsync(cancellationToken: cancellation.Token))
             .Throws<OperationCanceledException>();
-        await Assert.That(coordinator.Snapshot.CurrentVersion).IsEqualTo("2026.1.1.0");
+        await Assert.That(coordinator.Snapshot.CurrentVersion).IsEqualTo("2027.0.0.0");
         await Assert.That(coordinator.Snapshot.State).IsEqualTo(UpdateState.Downloading);
     }
 
@@ -133,7 +133,7 @@ public sealed class UpdateCoordinatorTests
         {
             AppId = "Novolis.Example",
             Repository = new Uri("https://github.com/Novolis-Platform/example"),
-            CurrentVersion = "2026.1.1.0",
+            CurrentVersion = "2027.0.0.0",
             Platform = UpdatePlatform.Windows,
             RuntimeIdentifier = "win-x64",
             Architecture = "x64",

@@ -15,7 +15,7 @@ Requires .NET 11.
 ```csharp
 using Novolis.Registry.Primitives.Updates;
 
-var comparison = UpdateVersionComparer.Compare("2026.1.1.4", "2026.1.1.9");
+var comparison = UpdateVersionComparer.Compare("2027.0.0.4", "2027.0.0.9");
 ```
 
 `comparison` is negative when the first version is older. Manifest and catalog types in this package stay free of GitHub, Avalonia, and MAUI.
