@@ -12,7 +12,7 @@ specific installer.
 dotnet add package Novolis.Registry.Updates
 ```
 
-Requires .NET 10 and `Novolis.Registry.Primitives`.
+Requires .NET 11 and `Novolis.Registry.Primitives`.
 
 ## Quick start
 

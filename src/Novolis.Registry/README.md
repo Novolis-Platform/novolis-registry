@@ -8,7 +8,7 @@ JSON handling and the provider-neutral `RegistryService`.
 dotnet add package Novolis.Registry
 ```
 
-Requires .NET 10, `Novolis.Registry.Primitives`, and `Novolis.Registry.Abstractions`.
+Requires .NET 11, `Novolis.Registry.Primitives`, and `Novolis.Registry.Abstractions`.
 
 ## Quick start
 

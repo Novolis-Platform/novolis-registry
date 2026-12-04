@@ -8,7 +8,7 @@ Provider-neutral catalog documents, entries, channels, platforms, and update man
 dotnet add package Novolis.Registry.Primitives
 ```
 
-Requires .NET 10.
+Requires .NET 11.
 
 ## Quick start
 

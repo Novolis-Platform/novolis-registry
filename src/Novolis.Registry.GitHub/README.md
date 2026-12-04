@@ -8,7 +8,7 @@ GitHub raw-content source for a registry catalog, and a GitHub Releases source f
 dotnet add package Novolis.Registry.GitHub
 ```
 
-Requires .NET 10, `Novolis.Registry`, `Novolis.Registry.Updates`, and `Novolis.IO.GitHub`.
+Requires .NET 11, `Novolis.Registry`, `Novolis.Registry.Updates`, and `Novolis.IO.GitHub`.
 
 ## Quick start
 

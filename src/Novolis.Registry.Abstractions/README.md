@@ -8,7 +8,7 @@ Source and service contracts for package and application catalogs.
 dotnet add package Novolis.Registry.Abstractions
 ```
 
-Requires .NET 10 and `Novolis.Registry.Primitives`.
+Requires .NET 11 and `Novolis.Registry.Primitives`.
 
 ## Quick start
 
