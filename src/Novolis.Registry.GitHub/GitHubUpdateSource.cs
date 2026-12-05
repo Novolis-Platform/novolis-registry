@@ -41,7 +41,7 @@ public sealed class GitHubUpdateSource : IAutoUpdateSource
             return new UpdateSourceResult { NotModified = true, ETag = etag };
         }
 
-        await using (releaseResponse)
+        using (releaseResponse)
         {
             await EnsureSuccessAsync(releaseResponse, "release-list", cancellationToken).ConfigureAwait(false);
             var releaseJson = await ReadBoundedStringAsync(
