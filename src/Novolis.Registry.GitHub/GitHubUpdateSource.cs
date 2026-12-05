@@ -33,6 +33,29 @@ public sealed class GitHubUpdateSource : IAutoUpdateSource
         UpdateSourceCheckpoint checkpoint,
         CancellationToken cancellationToken = default)
     {
+        ValidateCheckRequest(request, checkpoint);
+        var (releaseResponse, etag) = await LoadReleaseListAsync(checkpoint, cancellationToken).ConfigureAwait(false);
+        if (releaseResponse.StatusCode == HttpStatusCode.NotModified)
+        {
+            releaseResponse.Dispose();
+            return new UpdateSourceResult { NotModified = true, ETag = etag };
+        }
+
+        await using (releaseResponse)
+        {
+            await EnsureSuccessAsync(releaseResponse, "release-list", cancellationToken).ConfigureAwait(false);
+            var releaseJson = await ReadBoundedStringAsync(
+                    releaseResponse.Content,
+                    _options.MaximumResponseBytes,
+                    cancellationToken)
+                .ConfigureAwait(false);
+            var best = await SelectBestCandidateAsync(releaseJson, request, cancellationToken).ConfigureAwait(false);
+            return new UpdateSourceResult { Candidate = best, ETag = etag };
+        }
+    }
+
+    private void ValidateCheckRequest(UpdateRequest request, UpdateSourceCheckpoint checkpoint)
+    {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(checkpoint);
         if (request.DistributionMode == UpdateDistributionMode.StoreManaged)
@@ -41,37 +64,33 @@ public sealed class GitHubUpdateSource : IAutoUpdateSource
                 "store-managed",
                 "Store-managed installations do not use GitHub Releases updates.");
         }
+
         if (!RepositoryMatches(request.Repository, _options.Repository))
         {
             throw new UpdateSourceException(
                 "repository-mismatch",
                 "The update request repository does not match the configured source.");
         }
+    }
 
-        using var releaseRequest = CreateRequest(
-            new Uri(
-                $"https://api.github.com/repos/{Uri.EscapeDataString(_options.Repository.Owner)}/{Uri.EscapeDataString(_options.Repository.Name)}/releases?per_page={_options.MaximumReleases}"),
-            checkpoint.ETag);
-        using var releaseResponse = await SendAsync(releaseRequest, cancellationToken)
-            .ConfigureAwait(false);
+    private async ValueTask<(HttpResponseMessage Response, string? ETag)> LoadReleaseListAsync(
+        UpdateSourceCheckpoint checkpoint,
+        CancellationToken cancellationToken)
+    {
+        var uri = new Uri(
+            $"https://api.github.com/repos/{Uri.EscapeDataString(_options.Repository.Owner)}/{Uri.EscapeDataString(_options.Repository.Name)}/releases?per_page={_options.MaximumReleases}");
+        var releaseRequest = CreateRequest(uri, checkpoint.ETag);
+        var releaseResponse = await SendAsync(releaseRequest, cancellationToken).ConfigureAwait(false);
+        releaseRequest.Dispose();
         var etag = releaseResponse.Headers.ETag?.Tag ?? checkpoint.ETag;
-        if (releaseResponse.StatusCode == HttpStatusCode.NotModified)
-        {
-            return new UpdateSourceResult
-            {
-                NotModified = true,
-                ETag = etag,
-            };
-        }
+        return (releaseResponse, etag);
+    }
 
-        await EnsureSuccessAsync(releaseResponse, "release-list", cancellationToken)
-            .ConfigureAwait(false);
-        var releaseJson = await ReadBoundedStringAsync(
-                releaseResponse.Content,
-                _options.MaximumResponseBytes,
-                cancellationToken)
-            .ConfigureAwait(false);
-
+    private async ValueTask<UpdateReleaseCandidate?> SelectBestCandidateAsync(
+        string releaseJson,
+        UpdateRequest request,
+        CancellationToken cancellationToken)
+    {
         try
         {
             using var releases = JsonDocument.Parse(releaseJson);
@@ -84,43 +103,8 @@ public sealed class GitHubUpdateSource : IAutoUpdateSource
 
             UpdateReleaseCandidate? best = null;
             foreach (var release in releases.RootElement.EnumerateArray())
-            {
-                if (!IsEligibleRelease(release, request))
-                    continue;
-
-                var manifestAsset = FindAsset(release, _options.ManifestAssetName);
-                if (manifestAsset is null)
-                    continue;
-
-                var catalog = await ReadManifestCatalogAsync(manifestAsset.Value, cancellationToken)
-                    .ConfigureAwait(false);
-                foreach (var manifest in catalog.Updates)
-                {
-                    if (!MatchesRequest(manifest, release, request))
-                        continue;
-
-                    var artifact = SelectArtifact(manifest, request);
-                    if (artifact is null)
-                        continue;
-
-                    var candidate = new UpdateReleaseCandidate
-                    {
-                        Manifest = manifest,
-                        Artifact = artifact,
-                    };
-                    if (best is null
-                        || UpdateVersionComparer.Compare(candidate.Version, best.Version) > 0)
-                    {
-                        best = candidate;
-                    }
-                }
-            }
-
-            return new UpdateSourceResult
-            {
-                Candidate = best,
-                ETag = etag,
-            };
+                best = await TryImproveBestFromReleaseAsync(release, request, best, cancellationToken).ConfigureAwait(false);
+            return best;
         }
         catch (JsonException exception)
         {
@@ -129,6 +113,37 @@ public sealed class GitHubUpdateSource : IAutoUpdateSource
                 "GitHub returned malformed release metadata.",
                 exception);
         }
+    }
+
+    private async ValueTask<UpdateReleaseCandidate?> TryImproveBestFromReleaseAsync(
+        JsonElement release,
+        UpdateRequest request,
+        UpdateReleaseCandidate? best,
+        CancellationToken cancellationToken)
+    {
+        if (!IsEligibleRelease(release, request))
+            return best;
+
+        var manifestAsset = FindAsset(release, _options.ManifestAssetName);
+        if (manifestAsset is null)
+            return best;
+
+        var catalog = await ReadManifestCatalogAsync(manifestAsset.Value, cancellationToken).ConfigureAwait(false);
+        foreach (var manifest in catalog.Updates)
+        {
+            if (!MatchesRequest(manifest, release, request))
+                continue;
+
+            var artifact = SelectArtifact(manifest, request);
+            if (artifact is null)
+                continue;
+
+            var candidate = new UpdateReleaseCandidate { Manifest = manifest, Artifact = artifact };
+            if (best is null || UpdateVersionComparer.Compare(candidate.Version, best.Version) > 0)
+                best = candidate;
+        }
+
+        return best;
     }
 
     private async ValueTask<UpdateManifestCatalog> ReadManifestCatalogAsync(
